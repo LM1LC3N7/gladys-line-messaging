@@ -1,0 +1,314 @@
+[
+  {
+    "name": "cap: never reached",
+    "file": "src/app.js",
+    "from": "if (this.used(mono) + 1 > config.maxPerDay) return 'cap';",
+    "to": ""
+  },
+  {
+    "name": "cap: window halved",
+    "file": "src/app.js",
+    "from": "mono - s.mono < CAP_WINDOW",
+    "to": "mono - s.mono < CAP_WINDOW / 2"
+  },
+  {
+    "name": "cap: a send that may have left given back",
+    "file": "src/app.js",
+    "from": "if (err.sent !== 'maybe') this.release(entry);",
+    "to": "this.release(entry);"
+  },
+  {
+    "name": "cap: a send that surely failed kept",
+    "file": "src/app.js",
+    "from": "if (err.sent !== 'maybe') this.release(entry);",
+    "to": ""
+  },
+  {
+    "name": "cap: future /data date dropped",
+    "file": "src/app.js",
+    "from": "const age = Math.max(0, wall - itemWall);",
+    "to": "const age = wall - itemWall; if (age < 0) continue;"
+  },
+  {
+    "name": "cap: counted after the request",
+    "file": "src/app.js",
+    "from": "    // Counted before the request leaves: a crash after it cannot free the slot.\n    this.sends.push(entry);\n    const saved = await this.save();",
+    "to": "    const saved = true;"
+  },
+  {
+    "name": "recipients: action ids not checked against the list",
+    "file": "src/app.js",
+    "from": "if (ids.some((id) => !config.recipients.includes(id))) throw new NotSent('not_listed');",
+    "to": ""
+  },
+  {
+    "name": "recipients: list not read again before the request",
+    "file": "src/app.js",
+    "from": "if (!late && !config.recipients.includes(to)) late = 'not_listed';",
+    "to": ""
+  },
+  {
+    "name": "recipients: lower-case kind letter accepted",
+    "file": "src/recipients.js",
+    "from": "const id = s[0] + s.slice(1).toLowerCase();",
+    "to": "const id = s[0].toUpperCase() + s.slice(1).toLowerCase();"
+  },
+  {
+    "name": "recipients: another type means every recipient",
+    "file": "src/app.js",
+    "from": "    if (rawRecipients !== undefined && rawRecipients !== null && typeof rawRecipients !== 'string')\n      throw new NotSent('bad_id');",
+    "to": ""
+  },
+  {
+    "name": "refusal: not checked",
+    "file": "src/app.js",
+    "from": "if (!button && this.isRefused(credentialsOf(config))) return 'refused';",
+    "to": ""
+  },
+  {
+    "name": "refusal: buttons blocked too",
+    "file": "src/app.js",
+    "from": "if (!button && this.isRefused(credentialsOf(config))) return 'refused';",
+    "to": "if (this.isRefused(credentialsOf(config))) return 'refused';"
+  },
+  {
+    "name": "refusal: never set",
+    "file": "src/app.js",
+    "from": "      this.markRefused(credentialsOf(config));\n    } else if (err.code === 'monthly_limit') {",
+    "to": "    } else if (err.code === 'monthly_limit') {"
+  },
+  {
+    "name": "refusal: one mark only compared",
+    "file": "src/app.js",
+    "from": "LABELS.every((l, i) => keyMark(this.salt, credentials, l) === this.refusedMark[i]),",
+    "to": "keyMark(this.salt, credentials, 'a') === this.refusedMark[0],"
+  },
+  {
+    "name": "refusal: lifted by a save without change",
+    "file": "src/app.js",
+    "from": "if (before !== undefined && before !== credentialsOf(this.config) && this.refusedMark) {",
+    "to": "if (before !== undefined && this.refusedMark) {"
+  },
+  {
+    "name": "refusal: token not compared in applyConfig",
+    "file": "src/app.js",
+    "from": "if (before !== undefined && before !== credentialsOf(this.config) && this.refusedMark) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "refusal: 401 of the bot info route marks",
+    "file": "src/app.js",
+    "from": "        if (err.code !== 'refused') this.onFailure(err, config);\n        if (err.code !== 'refused') message",
+    "to": "        this.onFailure(err, config);\n        if (err.code !== 'refused') message"
+  },
+  {
+    "name": "answer: refused recipient stops all",
+    "file": "src/app.js",
+    "from": "const STOPS_ALL = new Set([\n  'refused',",
+    "to": "const STOPS_ALL = new Set([\n  'invalid',\n  'refused',"
+  },
+  {
+    "name": "answer: 403 does not stop the next",
+    "file": "src/app.js",
+    "from": "  'forbidden',\n  'monthly_limit',",
+    "to": "  'monthly_limit',"
+  },
+  {
+    "name": "http: 5xx to a send not maybe",
+    "file": "src/http.js",
+    "from": "if (status >= 500) throw new SendError('server', { status, sent: unknown });",
+    "to": "if (status >= 500) throw new SendError('server', { status });"
+  },
+  {
+    "name": "http: timeout to a send not maybe",
+    "file": "src/http.js",
+    "from": "return new SendError('timeout', { sent: sentIfUnknown });",
+    "to": "return new SendError('timeout');"
+  },
+  {
+    "name": "http: 409 not maybe",
+    "file": "src/http.js",
+    "from": "if (status === 409) throw new SendError('duplicate', { status, sent: unknown });",
+    "to": "if (status === 409) throw new SendError('duplicate', { status });"
+  },
+  {
+    "name": "http: a 4xx not documented as a refusal gives the slot back",
+    "file": "src/http.js",
+    "from": "throw new SendError('http', { status, sent: unknown });\n}",
+    "to": "throw new SendError('http', { status });\n}"
+  },
+  {
+    "name": "http: redirect followed",
+    "file": "src/http.js",
+    "from": "redirect: 'manual',",
+    "to": "redirect: 'follow',"
+  },
+  {
+    "name": "http: answer not bounded",
+    "file": "src/http.js",
+    "from": "if (size > limit) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "http: monthly limit read as a rate limit",
+    "file": "src/http.js",
+    "from": "/monthly limit/i.test(message.slice(0, 200))",
+    "to": "false"
+  },
+  {
+    "name": "pause: not checked",
+    "file": "src/app.js",
+    "from": "if (this.paused(mono)) return this.pause.why === 'monthly_limit' ? 'monthly_limit' : 'paused';",
+    "to": ""
+  },
+  {
+    "name": "pause: 5xx does not pause",
+    "file": "src/app.js",
+    "from": "this.setPause(PAUSE_MIN * 2 ** this.pause.streak, 'server');",
+    "to": ""
+  },
+  {
+    "name": "pause: Retry-After ignored",
+    "file": "src/app.js",
+    "from": "this.setPause(err.retryAfter ?? PAUSE_MIN * 2 ** this.pause.streak, 'rate_limited');",
+    "to": "this.setPause(PAUSE_MIN * 2 ** this.pause.streak, 'rate_limited');"
+  },
+  {
+    "name": "pause: not bounded above",
+    "file": "src/app.js",
+    "from": "const delay = Math.min(PAUSE_MAX, Math.max(grow ? PAUSE_MIN : 1, ms));",
+    "to": "const delay = Math.max(grow ? PAUSE_MIN : 1, ms);"
+  },
+  {
+    "name": "pause: not restored from /data",
+    "file": "src/app.js",
+    "from": "if (mono + left > this.pause.untilMono) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "pause: monthly limit does not pause",
+    "file": "src/app.js",
+    "from": "      this.setPause(PAUSE_MAX, 'monthly_limit');",
+    "to": ""
+  },
+  {
+    "name": "pause: monthly limit lifted without room left",
+    "file": "src/app.js",
+    "from": "((typeof limit === 'number' && total !== undefined && total < limit) || limit === 'none')",
+    "to": "true"
+  },
+  {
+    "name": "pause: monthly why lost at restart",
+    "file": "src/app.js",
+    "from": "PAUSE_WHYS.has(data.pause.why) ? data.pause.why : 'server'",
+    "to": "'server'"
+  },
+  {
+    "name": "queue: not bounded",
+    "file": "src/app.js",
+    "from": "    if (this.waiting >= MAX_QUEUE) throw new NotSent('queue_full');\n\n",
+    "to": "\n"
+  },
+  {
+    "name": "queue: deadline ignored",
+    "file": "src/app.js",
+    "from": "if (deadline - mono < SEND_MARGIN) return 'time';",
+    "to": ""
+  },
+  {
+    "name": "stop: generation not checked before the request",
+    "file": "src/app.js",
+    "from": "if (!this.running || gen !== this.generation) return 'stopped';\n    if (deadline",
+    "to": "if (deadline"
+  },
+  {
+    "name": "data: send before /data read",
+    "file": "src/app.js",
+    "from": "if (this.dataState === undefined) throw new NotSent('data_pending');",
+    "to": ""
+  },
+  {
+    "name": "data: unreadable overwritten",
+    "file": "src/app.js",
+    "from": "if (this.dataState !== 'ok' && this.dataState !== 'missing') return false;",
+    "to": ""
+  },
+  {
+    "name": "data: spare budget never reached",
+    "file": "src/app.js",
+    "from": "if (this.unsafe(unsaved) && this.used(mono, true) + 1 > SPARE_MESSAGES) return 'data_unsafe';",
+    "to": ""
+  },
+  {
+    "name": "data: a failed save before the request ignored",
+    "file": "src/app.js",
+    "from": "let late = this.blocked({ deadline: deadline + SEND_MARGIN, gen, button, unsaved: !saved });",
+    "to": "let late = this.blocked({ deadline: deadline + SEND_MARGIN, gen, button });"
+  },
+  {
+    "name": "data: spare budget counts every send",
+    "file": "src/app.js",
+    "from": "return spare ? this.sends.filter((s) => s.spare).length : this.sends.length;",
+    "to": "return this.sends.length;"
+  },
+  {
+    "name": "data: spare sends not marked",
+    "file": "src/app.js",
+    "from": "entry.spare = !saved;",
+    "to": ""
+  },
+  {
+    "name": "data: a list of sends that does not read accepted",
+    "file": "src/app.js",
+    "from": "if (result.status === 'ok' && !Array.isArray(data.sends)) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "data: an entry with a bad date ignored",
+    "file": "src/app.js",
+    "from": "const itemWall = goodWall ? item.wall : wall;",
+    "to": "if (!goodWall) continue;\n      const itemWall = item.wall;"
+  },
+  {
+    "name": "config: blocking issue ignored",
+    "file": "src/app.js",
+    "from": "for (const issue of BLOCKING) if (config.issues.includes(issue)) return issue;",
+    "to": ""
+  },
+  {
+    "name": "config: getConfig not retried",
+    "file": "src/app.js",
+    "from": "          if (this.running && gen === this.generation) this.readConfig(gen);",
+    "to": ""
+  },
+  {
+    "name": "config: silent on by default",
+    "file": "src/config.js",
+    "from": "const isTrue = (raw) => raw === true || raw === 'true';",
+    "to": "const isTrue = (raw) => raw !== false;"
+  },
+  {
+    "name": "text: not cut",
+    "file": "src/text.js",
+    "from": "if (text.length <= maxLength) return { text, truncated: false };",
+    "to": "return { text, truncated: false };"
+  },
+  {
+    "name": "text: emoji split",
+    "file": "src/text.js",
+    "from": "if (/[\\ud800-\\udbff]/.test(text[end - 1])) end -= 1;",
+    "to": ""
+  },
+  {
+    "name": "secret: whole id logged",
+    "file": "src/app.js",
+    "from": "this.logger.info(`Message accepted by LINE for ${mask(to)}`);",
+    "to": "this.logger.info(`Message accepted by LINE for ${to}`);"
+  },
+  {
+    "name": "send: nothing read again after the save",
+    "file": "src/app.js",
+    "from": "    if (late) return { ok: false, sent: 'no', code: late };",
+    "to": "    late = undefined;"
+  }
+]

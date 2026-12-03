@@ -1,67 +1,97 @@
-# Template de démonstration
+# LINE Messaging pour Gladys Assistant
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Intégration non officielle, sans lien avec LY Corporation (LINE). Vos scènes
+Gladys envoient des messages texte LINE depuis **votre propre compte LINE
+Official Account**, par la LINE Messaging API officielle
+(`https://api.line.me`). Les messages ne partent que vers les destinataires
+listés dans la configuration.
 
-## Ce que vous obtenez
+> Jamais testé avec un vrai compte LINE : le module a été écrit d'après la
+> documentation officielle et testé contre un faux serveur qui répond comme la
+> documentation l'indique.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Ce qu'il faut
+
+1. Un compte LINE Official Account avec la Messaging API activée : créez un
+   canal Messaging API dans la [LINE Developers Console](https://developers.line.biz/console/).
+2. Un **jeton d'accès de canal longue durée** : onglet Messaging API du canal,
+   « Channel access token », Issue.
+3. Les **identifiants** des destinataires :
+   - votre identifiant d'utilisateur est affiché comme « Your user ID » dans
+     l'onglet Basic settings du canal (`U` suivi de 32 caractères) ;
+   - l'identifiant d'une autre personne, d'un groupe (`C…`) ou d'un salon
+     (`R…`) n'est donné par LINE qu'à un webhook (ce module n'en reçoit pas) :
+     relevez-le avec un outil à vous, par exemple le journal de webhook de la
+     console.
+     La personne doit avoir ajouté le compte en ami ; le compte doit être
+     membre du groupe.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+| Champ                                    | Rôle                                                                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Jeton d'accès du canal                   | Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à LINE (en-tête Authorization).                               |
+| Destinataires autorisés                  | Jusqu'à 10 identifiants, séparés par des virgules. Aucun message ne part vers un autre.                                         |
+| Nombre maximal de messages par 24 heures | De 1 à 200, 6 par défaut. Un par destinataire, sur 24 heures glissantes, gardé dans `/data` après un redémarrage.               |
+| Longueur maximale du texte               | De 20 à 5000 caractères (le maximum de LINE ; un emoji compte pour deux). Un texte plus long est coupé et se termine par « … ». |
+| Messages silencieux                      | Désactivé par défaut. Activé, les destinataires ne reçoivent pas de notification.                                               |
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+## Le quota mensuel
 
-## Actions
+Chaque message compte dans le quota mensuel de messages de votre plan LINE.
+Le quota gratuit dépend du pays du compte (par exemple 200 messages par mois
+sur le plan gratuit Communication au Japon ; voyez les plans de votre pays sur
+le site professionnel de LINE). Un message vers un groupe ou un salon compte
+**une fois par membre** dans le quota LINE, mais une fois dans le plafond du
+module. Quand le quota est épuisé, LINE refuse les messages (429 « monthly
+limit ») : le module n'envoie alors plus rien pendant 6 heures et le dit dans
+le statut ; « Vérifier le canal » lève cette pause dès que LINE indique des
+messages restants.
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+Le plafond par défaut (6 par 24 heures, environ 180 par mois) reste sous le
+plus petit quota gratuit connu ; montez-le si votre plan le permet.
 
-## Scènes
+## Action de scène « Envoyer un message LINE »
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+- **Texte** : le message (variables de la scène permises).
+- **Destinataires** : vide, envoie à tous les destinataires autorisés ; sinon
+  seulement des identifiants de la liste, séparés par des virgules. Un
+  identifiant hors de la liste refuse toute l'action, rien n'est envoyé.
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+Sorties pour les actions suivantes : `sent` (messages acceptés par LINE),
+`not_sent` (destinataires non atteints), `message_ids` (identifiants LINE,
+séparés par des virgules), `truncated` (le texte a été coupé).
 
-## Tableau de bord
+## Boutons
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+- **Vérifier le canal** : demande à LINE s'il accepte le jeton, le nom du bot
+  et les messages utilisés ce mois-ci. N'envoie aucun message.
+- **Envoyer un message de test** : un message (compté dans le plafond et dans
+  le quota LINE) au destinataire saisi, ou au premier autorisé.
 
-## Dépannage
+## Sécurité
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- Un message ne part que de l'action de scène ou du bouton de test : rien au
+  démarrage, à une reconnexion, ni quand la configuration est enregistrée.
+- Une requête à la fois ; 20 en attente au plus.
+- Un message qui a pu partir (pas de réponse à temps, connexion coupée, 5xx,
+  409, 4xx non documenté) n'est **jamais renvoyé** : un second essai pourrait
+  être un second message compté dans le quota. Le journal de la scène dit
+  « envoyé sans confirmation ».
+- Un message que LINE a sûrement refusé (400, 401, 403, 404, 413, 429) rend sa
+  place dans le plafond.
+- Un jeton refusé (401) n'est plus utilisé par les scènes tant que vous n'en
+  saisissez pas un autre, ou qu'un bouton ne réussit pas avec lui. Seules deux
+  empreintes de 8 bits sont gardées dans `/data`.
+- Après un 429 de débit : une pause (Retry-After s'il est donné, de 60 s à
+  6 heures) ; après un 5xx : 60 s, doublées à chaque répétition, 6 heures au
+  plus. Gardée dans `/data`.
+- Tant que `/data` ne peut être lu ou écrit, 2 messages par 24 heures au plus
+  partent, car leur compte ne survivrait pas à un redémarrage.
+- Le jeton, les identifiants complets et les textes ne sont jamais écrits
+  dans les journaux, le statut ni `/data` (identifiants affichés `U1a2b…`).
+
+## Non inclus
+
+Réception de messages (webhook), images et autres types de messages, diffusion
+à tous les amis, le service LINE Notify (fermé par LINE en 2025).

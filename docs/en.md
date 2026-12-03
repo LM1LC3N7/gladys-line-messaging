@@ -1,61 +1,93 @@
-# Demo Devices Template
+# LINE Messaging for Gladys Assistant
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Unofficial integration, not affiliated with LY Corporation (LINE). Your Gladys
+scenes send LINE text messages from **your own LINE Official Account**,
+through the official LINE Messaging API (`https://api.line.me`). Messages go
+only to the recipients you list in the configuration.
 
-## What you get
+> Never tested with a real LINE account yet: the module was built from the
+> official documentation and tested against a fake server that answers as the
+> documentation says.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## What you need
+
+1. A LINE Official Account with the Messaging API turned on: create a
+   Messaging API channel in the [LINE Developers Console](https://developers.line.biz/console/).
+2. A **long-lived channel access token**: Messaging API tab of the channel,
+   "Channel access token", Issue.
+3. The **ids** of the recipients:
+   - your own user id is shown as "Your user ID" in the Basic settings tab of
+     the channel (`U` followed by 32 characters);
+   - another person's user id, a group id (`C…`) or a room id (`R…`) are only
+     given by LINE to a webhook (this module does not receive one): read them
+     with a tool of your own, for example the webhook log of the console.
+     A person must have added the account as a friend; the account must be a
+     member of a group.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+| Field                         | Meaning                                                                                               |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Channel access token          | Kept by Gladys in its database, never shown again, sent only to LINE (Authorization header).          |
+| Allowed recipients            | Up to 10 ids, separated by commas. No message ever goes to another id.                                |
+| Maximum messages per 24 hours | 1 to 200, 6 by default. One per recipient, over a rolling 24 hours, kept in `/data` across a restart. |
+| Maximum text length           | 20 to 5000 characters (LINE's maximum; an emoji counts two). A longer text is cut and ends with "…".  |
+| Silent messages               | Off by default. When on, the recipients get no push notification.                                     |
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+## The monthly quota
 
-## Actions
+Every message counts in the monthly message quota of your LINE plan. The
+free quota depends on the country of the account (for example 200 messages a
+month on the free Communication plan in Japan; see the plans of your country
+on LINE's business site). A message to a group or a room counts **once per
+member** in LINE's quota, but once in this module's cap. When the quota is
+used up, LINE refuses the messages (429 "monthly limit"): the module then
+sends nothing for 6 hours and says so in the status; "Check the channel"
+lifts this pause as soon as LINE reports messages left.
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+The default cap (6 per 24 hours, about 180 a month) stays under the smallest
+free quota known; raise it if your plan allows more.
 
-## Scenes
+## Scene action "Send a LINE message"
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+- **Text**: the message (variables of the scene allowed).
+- **Recipients**: empty sends to every allowed recipient; otherwise ids of the
+  allowed list only, separated by commas. An id outside the list refuses the
+  whole action, nothing sent.
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+Outputs for the next actions: `sent` (messages accepted by LINE), `not_sent`
+(recipients not reached), `message_ids` (LINE ids, separated by commas),
+`truncated` (the text was cut).
 
-## Dashboard
+## Buttons
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+- **Check the channel**: asks LINE whether the token is accepted, the bot name
+  and the messages used this month. Sends no message.
+- **Send a test message**: one message (counted in the cap and in the LINE
+  quota) to the recipient typed, or to the first allowed one.
 
-## Troubleshooting
+## Safety
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- A message leaves only from the scene action or the test button: nothing at
+  start, on a reconnection, nor when the configuration is saved.
+- One request at a time; at most 20 waiting.
+- A message that may have left (no answer in time, connection cut, 5xx, 409,
+  an undocumented 4xx) is **never sent again**: a second try could be a
+  second message counted in the quota. The scene log says "sent without
+  confirmation".
+- A message LINE surely refused (400, 401, 403, 404, 413, 429) gives its place
+  in the cap back.
+- A refused token (401) is no longer used by scenes until you type another
+  one, or until a button succeeds with it. Only two 8-bit fingerprints of it
+  are kept in `/data`.
+- After a 429 rate limit: a pause (Retry-After when given, 60 s to 6 hours);
+  after a 5xx: 60 s, doubled on repeat, 6 hours at most. Kept in `/data`.
+- While `/data` cannot be read or written, at most 2 messages per 24 hours
+  leave, since their count could not survive a restart.
+- The token, whole recipient ids and the texts are never written to the
+  logs, the status nor `/data` (ids are shown as `U1a2b…`).
+
+## Not included
+
+Receiving messages (webhook), images and other message types, broadcast to
+every friend, the LINE Notify service (closed by LINE in 2025).
