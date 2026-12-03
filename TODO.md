@@ -91,3 +91,7 @@
 - Multicast to several users in one request; broadcast to every friend
   (behind an option, it can use the whole quota at once).
 - Images, stickers, Flex messages; receiving messages (needs a webhook).
+
+## Next patch
+
+- Review r1 minors (`_lots/lot27/reviews/line-messaging-r1.md`): a 3xx is reported as "nothing sent" (`src/http.js:155`); 404 is called documented although LINE documents it for profiles only (`src/http.js:177`, docs en/fr); an entry stays in /data after a late refusal (`src/app.js:573`); a 403 has no pause.
