@@ -95,3 +95,5 @@ séparés par des virgules), `truncated` (le texte a été coupé).
 
 Réception de messages (webhook), images et autres types de messages, diffusion
 à tous les amis, le service LINE Notify (fermé par LINE en 2025).
+
+LINE et son logo sont des marques de LY Corporation. Cette intégration est non officielle, sans lien avec LY Corporation ni approuvée par LY Corporation.

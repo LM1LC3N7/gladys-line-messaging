@@ -91,3 +91,5 @@ Outputs for the next actions: `sent` (messages accepted by LINE), `not_sent`
 
 Receiving messages (webhook), images and other message types, broadcast to
 every friend, the LINE Notify service (closed by LINE in 2025).
+
+LINE and its logo are trademarks of LY Corporation. This integration is unofficial and is not affiliated with, endorsed or sponsored by LY Corporation.

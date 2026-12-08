@@ -36,3 +36,5 @@ decisions and what is left to confirm.
 ## Licence
 
 Apache-2.0 (`LICENSE`); third-party notices in `THIRD_PARTY_NOTICES.md`.
+
+LINE and its logo are trademarks of LY Corporation. This integration is unofficial and is not affiliated with, endorsed or sponsored by LY Corporation.

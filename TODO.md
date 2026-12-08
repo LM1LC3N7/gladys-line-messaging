@@ -96,3 +96,4 @@
 
 - Review r1 minors (`_lots/lot27/reviews/line-messaging-r1.md`): a 3xx is reported as "nothing sent" (`src/http.js:155`); 404 is called documented although LINE documents it for profiles only (`src/http.js:177`, docs en/fr); an entry stays in /data after a late refusal (`src/app.js:573`); a 403 has no pause.
 - `test/realclock.test.js`: `budget: 55_000` at ×9600 leaves ~5.7 ms of real time, so under load the first send is refused "time" and the test crashes on `requests[0]` (seen in bird-sms r1 and clickatell r1). Give a real budget (e.g. `6 * 60 * 60_000`) and assert the sends happened before reading them. Test only, no effect on users.
+- 2026-12-08 — Logo: permitted; LINE brand icon downloaded from https://line.me/static/logo/top/LINE_Brand_icon.zip (guidelines https://line.me/en/logo: use as is, unaltered; prohibits use on a background/with other elements, the cover card is the batch-wide compromise, to review); holder read there: LY Corporation.
