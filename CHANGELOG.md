@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- Cover: the LINE logo removed (the LINE brand rules forbid it on a background or with other elements); the trademark notice stays
+
 ## [0.1.2] - 2026-12-08
 
 ### Changed
