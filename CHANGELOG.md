@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-08
+
 ### Changed
 
 - Cover: the LINE logo removed (the LINE brand rules forbid it on a background or with other elements); the trademark notice stays
@@ -44,6 +46,7 @@ the notes of the version's GitHub Release.
 - Recipient ids masked in the logs; the token never logged nor kept in `/data`.
 - `THIRD_PARTY_NOTICES.md`, shipped in the image with `LICENSE`.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-line-messaging/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-line-messaging/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/LM1LC3N7/gladys-line-messaging/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/LM1LC3N7/gladys-line-messaging/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/LM1LC3N7/gladys-line-messaging/releases/tag/v0.1.1

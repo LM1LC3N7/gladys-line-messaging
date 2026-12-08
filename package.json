@@ -1,6 +1,6 @@
 {
   "name": "gladys-line-messaging",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Send LINE messages from Gladys Assistant scenes through the LINE Messaging API (your own LINE Official Account). Unofficial.",
   "type": "module",

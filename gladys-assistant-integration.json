@@ -6,8 +6,8 @@
     "en": "Unofficial: send LINE messages from your scenes through your LINE Official Account.",
     "fr": "Non officiel : messages LINE depuis vos scènes par votre compte LINE Official Account."
   },
-  "version": "0.1.2",
-  "docker_image": "ghcr.io/lm1lc3n7/gladys-line-messaging:0.1.2",
+  "version": "0.1.3",
+  "docker_image": "ghcr.io/lm1lc3n7/gladys-line-messaging:0.1.3",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/LM1LC3N7/gladys-line-messaging/main/cover.png",
   "categories": ["notifications"],
